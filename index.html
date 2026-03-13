@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>I'm Sorry, My Love</title>
+
+<!-- ============================================================
+     FONTS — Elegant romantic typography
+     ============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+
+<style>
+
+/* ============================================================
+   CSS VARIABLES — Edit these to change colours site-wide
+   ============================================================ */
+:root {
+  --rose:      #f4a7b9;
+  --deep-rose: #e07a97;
+  --lavender:  #c9a7e0;
+  --text-dark: #4a2040;
+  --text-soft: #8a5070;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: linear-gradient(135deg, #fce4ec 0%, #f8eaf6 50%, #fde8f0 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   BACKGROUND FLOATING HEARTS
+   ============================================================ */
+#bg-hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.bg-heart {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0;
+  animation: bgFloat linear infinite;
+}
+@keyframes bgFloat {
+  0%   { transform: translateY(0) rotate(0deg);       opacity: 0; }
+  10%  { opacity: 0.55; }
+  90%  { opacity: 0.25; }
+  100% { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+}
+
+/* ============================================================
+   SPARKLES
+   ============================================================ */
+.sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  animation: sparklePop 1.1s ease-out forwards;
+}
+@keyframes sparklePop {
+  0%   { transform: translateY(0)    scale(1.2); opacity: 1; }
+  100% { transform: translateY(-90px) scale(0);  opacity: 0; }
+}
+
+/* ============================================================
+   CLICK HEARTS
+   ============================================================ */
+.click-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  animation: clickFloat 1.2s ease-out forwards;
+}
+@keyframes clickFloat {
+  0%   { transform: translateY(0)     scale(1);   opacity: 1; }
+  100% { transform: translateY(-95px) scale(0.3); opacity: 0; }
+}
+
+/* ============================================================
+   INTRO SCREEN
+   ============================================================ */
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(160deg, #f9c6d4 0%, #e8b4d8 50%, #f5c6e8 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 1.3s ease, visibility 1.3s ease;
+}
+#intro-screen.hidden { opacity: 0; visibility: hidden; }
+
+.intro-heart {
+  font-size: 5.5rem;
+  animation: heartBeat 1.4s ease-in-out infinite;
+  margin-bottom: 1.6rem;
+  filter: drop-shadow(0 0 20px #e07a97);
+}
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  15%       { transform: scale(1.2); }
+  30%       { transform: scale(1); }
+  45%       { transform: scale(1.12); }
+}
+
+.intro-text {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  color: var(--text-dark);
+  text-align: center;
+  padding: 0 1.6rem;
+  opacity: 0;
+  animation: fadeUp 1.4s ease 0.8s forwards;
+  text-shadow: 0 2px 14px rgba(200,100,130,0.3);
+}
+.intro-sub {
+  margin-top: 0.9rem;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  color: var(--text-soft);
+  opacity: 0;
+  animation: fadeUp 1.4s ease 1.8s forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.intro-btn {
+  margin-top: 2.6rem;
+  padding: 0.9rem 2.6rem;
+  background: linear-gradient(135deg, var(--deep-rose), var(--lavender));
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-family: 'Lato', sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 6px 26px rgba(200,100,150,0.45);
+  opacity: 0;
+  animation: fadeUp 1.4s ease 2.8s forwards;
+  transition: transform 0.22s, box-shadow 0.22s;
+}
+.intro-btn:hover { transform: scale(1.06); box-shadow: 0 10px 32px rgba(200,100,150,0.55); }
+
+/* ============================================================
+   MAIN CONTENT WRAPPER
+   ============================================================ */
+#main-content {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1.2rem 5rem;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+#main-content.visible { opacity: 1; }
+
+/* ============================================================
+   SECTION — scroll fade-in
+   ============================================================ */
+.section {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.95s ease, transform 0.95s ease;
+  margin-bottom: 3rem;
+}
+.section.in-view { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider {
+  text-align: center;
+  color: var(--rose);
+  font-size: 1.3rem;
+  letter-spacing: 0.55rem;
+  margin: 0.4rem 0 0.8rem;
+  opacity: 0.65;
+}
+
+/* ============================================================
+   HER NAME SECTION
+   ============================================================ */
+.name-section {
+  text-align: center;
+  padding: 3rem 1rem 2rem;
+}
+.name-section h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  color: var(--deep-rose);
+  text-shadow: 0 4px 26px rgba(224,122,151,0.4);
+  line-height: 1.25;
+}
+.name-section .sub {
+  margin-top: 0.8rem;
+  font-size: clamp(0.95rem, 3vw, 1.15rem);
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+/* ============================================================
+   MUSIC PLAYER BAR
+   ============================================================ */
+.music-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 1.6rem auto 0;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(244,167,185,0.45);
+  border-radius: 50px;
+  padding: 0.6rem 1.5rem;
+  width: fit-content;
+  box-shadow: 0 4px 22px rgba(200,100,140,0.14);
+}
+.music-bar span { font-size: 0.86rem; color: var(--text-soft); font-style: italic; }
+
+#music-btn {
+  background: linear-gradient(135deg, var(--rose), var(--lavender));
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(200,100,150,0.38);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#music-btn:hover { transform: scale(1.1); box-shadow: 0 7px 22px rgba(200,100,150,0.5); }
+
+/* ============================================================
+   APOLOGY CARD
+   ============================================================ */
+.apology-card {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(244,167,185,0.5);
+  border-radius: 26px;
+  padding: 2.6rem 2.2rem;
+  box-shadow: 0 14px 44px rgba(200,100,140,0.18),
+              inset 0 0 0 1px rgba(255,255,255,0.7);
+  position: relative;
+  overflow: hidden;
+}
+.apology-card::before {
+  content: '❤';
+  position: absolute;
+  top: -20px;
+  right: -12px;
+  font-size: 7rem;
+  opacity: 0.05;
+  pointer-events: none;
+}
+.apology-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  color: var(--deep-rose);
+  margin-bottom: 1.3rem;
+  text-align: center;
+}
+.apology-card p {
+  font-size: clamp(0.95rem, 2.5vw, 1.08rem);
+  color: var(--text-dark);
+  line-height: 1.95;
+  text-align: center;
+}
+
+/* ============================================================
+   ANIMATED LOVE SCENE (replaces photo gallery)
+   ============================================================ */
+.love-scene-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3rem;
+}
+.love-scene-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  color: var(--deep-rose);
+  text-align: center;
+}
+.love-scene-subtitle {
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  color: var(--text-soft);
+  font-style: italic;
+  text-align: center;
+  margin-top: -0.7rem;
+}
+#love-canvas-wrap {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 16px 52px rgba(200,100,140,0.28),
+              0 0 0 2px rgba(244,167,185,0.4);
+}
+#love-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scene-caption {
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  font-style: italic;
+  opacity: 0.8;
+  text-align: center;
+}
+
+/* ============================================================
+   FORGIVE ME BUTTON
+   ============================================================ */
+.forgive-section { text-align: center; }
+
+#forgive-btn {
+  padding: 1.05rem 2.8rem;
+  background: linear-gradient(135deg, #e07a97, #c77dc8);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(200,100,150,0.45);
+  transition: transform 0.25s, box-shadow 0.25s;
+  letter-spacing: 0.03em;
+}
+#forgive-btn:hover { transform: scale(1.07); box-shadow: 0 14px 38px rgba(200,100,150,0.6); }
+
+#forgive-msg {
+  margin-top: 1.6rem;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3.5vw, 1.3rem);
+  color: var(--deep-rose);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+  text-shadow: 0 2px 14px rgba(200,100,130,0.3);
+}
+#forgive-msg.show { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   FINAL MESSAGE
+   ============================================================ */
+.final-section { text-align: center; }
+.final-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.2rem, 4.5vw, 2rem);
+  color: var(--text-dark);
+  line-height: 1.55;
+  margin-bottom: 2.2rem;
+  text-shadow: 0 2px 12px rgba(200,100,130,0.2);
+}
+.gif-wrap { display: flex; justify-content: center; }
+.gif-wrap img {
+  max-width: min(340px, 90%);
+  border-radius: 22px;
+  box-shadow: 0 14px 44px rgba(200,100,140,0.3);
+  border: 3px solid rgba(244,167,185,0.5);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     BACKGROUND FLOATING HEARTS
+     ============================================================ -->
+<div id="bg-hearts"></div>
+
+<!-- ============================================================
+     INTRO SCREEN
+     ============================================================ -->
+<div id="intro-screen">
+  <div class="intro-heart">💗</div>
+  <p class="intro-text">"I have something important to say…"</p>
+  <p class="intro-sub">Please take a moment to read this ❤️</p>
+  <button class="intro-btn" onclick="openMain()">Open My Heart →</button>
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<div id="main-content">
+
+  <!-- ===== HER NAME SECTION ===== -->
+  <div class="section name-section">
+    <h1>
+      I'm truly sorry,
+      <!-- ✏️ EDIT: Replace "Sofia" with your girlfriend's name -->
+      Saduushhh ❤️
+    </h1>
+    <p class="sub">This comes straight from my heart.</p>
+
+    <!-- MUSIC PLAYER -->
+    <!-- ✏️ EDIT MUSIC: See the <audio> tag near the bottom of this file -->
+    <div class="music-bar">
+      <button id="music-btn" onclick="toggleMusic()" title="Play / Pause">▶</button>
+      <span>Our Song 🎵</span>
+    </div>
+  </div>
+
+  <div class="divider">· · ♡ · ·</div>
+
+  <!-- ===== APOLOGY CARD ===== -->
+  <div class="section">
+    <div class="apology-card">
+      <h2>From the bottom of my heart…</h2>
+
+      <!-- ✏️ EDIT: Replace this text with your own apology message -->
+      <p>
+        I never want to hurt you or make you feel sad.<br><br>
+        You mean more to me than words can ever express, and I truly regret
+        every moment of our argument.
+        I am sorry for the pain I caused you. You deserve only kindness,
+        patience, and love — and I promise to give you all of that every single day.<br><br>
+        Please forgive me Saduu. 🌸
+      </p>
+      <!-- ✏️ END of apology message -->
+    </div>
+  </div>
+
+  <div class="divider">· · ♡ · ·</div>
+
+  <!-- ===== ANIMATED LOVE SCENE ===== -->
+  <div class="section">
+    <div class="love-scene-wrap">
+      <h2 class="love-scene-title">You &amp; Me 💞</h2>
+      <p class="love-scene-subtitle">Two hearts, one story.</p>
+      <div id="love-canvas-wrap">
+        <canvas id="loveCanvas" width="560" height="340"></canvas>
+      </div>
+      <p class="scene-caption">✨ This is US — always together, no matter what. ✨</p>
+    </div>
+  </div>
+
+  <div class="divider">· · ♡ · ·</div>
+
+  <!-- ===== FORGIVE ME BUTTON ===== -->
+  <div class="section forgive-section">
+    <button id="forgive-btn" onclick="onForgive()">Please Forgive Me ❤️</button>
+
+    <!-- ✏️ EDIT: Change the message shown after she clicks the button -->
+    <p id="forgive-msg">Thank you for giving my heart another chance & please don't leave me. 💞</p>
+    <!-- ✏️ END -->
+  </div>
+
+  <div class="divider">· · ♡ · ·</div>
+
+  <!-- ===== FINAL MESSAGE ===== -->
+  <div class="section final-section">
+
+    <!-- ✏️ EDIT: Change this final emotional message -->
+    <h2>No matter what happens, I never want to lose you.<br>You are the most special person in my world. 🌹</h2>
+    <!-- ✏️ END -->
+
+    <div class="gif-wrap">
+      <!--
+        ✏️ EDIT GIF:
+        Replace the src below with your own romantic GIF.
+        Put the GIF file in the same folder as this HTML file.
+        Example: src="my-gif.gif"
+        Or use an online link: src="https://media.giphy.com/..."
+      -->
+      <img src="gif.gif" alt="Love GIF" />
+      <!-- ✏️ END of GIF -->
+    </div>
+
+  </div>
+
+</div><!-- end #main-content -->
+
+<!-- ============================================================
+     BACKGROUND MUSIC
+     ✏️ EDIT: Put your MP3 file in the same folder as this HTML file,
+              then replace "YOUR-SONG-HERE.mp3" with its file name.
+              Example: src="our-song.mp3"
+     ============================================================ -->
+<audio id="bg-music" loop>
+  <source src="song.mp3" type="audio/mpeg" />
+</audio>
+<!-- ✏️ END of music section -->
+
+
+<!-- ============================================================
+     JAVASCRIPT — All interactivity lives here
+     ============================================================ -->
+<script>
+
+/* ─────────────────────────────────────────────────────────────
+   1. BACKGROUND FLOATING HEARTS
+   ───────────────────────────────────────────────────────────── */
+var heartSymbols = ['💗', '💕', '💖', '❤️', '💓', '🌸', '✨'];
+var bgHeartsEl   = document.getElementById('bg-hearts');
+
+function spawnBgHeart() {
+  var h         = document.createElement('span');
+  h.className   = 'bg-heart';
+  h.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+  h.style.left  = (Math.random() * 100) + 'vw';
+  var dur = 8 + Math.random() * 10;
+  h.style.animationDuration = dur + 's';
+  h.style.animationDelay    = (Math.random() * 3) + 's';
+  h.style.fontSize          = (1 + Math.random() * 1.4) + 'rem';
+  bgHeartsEl.appendChild(h);
+  setTimeout(function() { h.remove(); }, (dur + 4) * 1000);
+}
+setInterval(spawnBgHeart, 700);
+
+
+/* ─────────────────────────────────────────────────────────────
+   2. INTRO SCREEN → MAIN PAGE
+   ───────────────────────────────────────────────────────────── */
+function openMain() {
+  document.getElementById('intro-screen').classList.add('hidden');
+  var main = document.getElementById('main-content');
+  main.classList.add('visible');
+  setTimeout(checkSections, 200);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   3. SCROLL FADE-IN FOR SECTIONS
+   ───────────────────────────────────────────────────────────── */
+function checkSections() {
+  var sections = document.querySelectorAll('.section');
+  for (var i = 0; i < sections.length; i++) {
+    var rect = sections[i].getBoundingClientRect();
+    if (rect.top < window.innerHeight - 60) {
+      sections[i].classList.add('in-view');
+    }
+  }
+}
+window.addEventListener('scroll', checkSections);
+
+
+/* ─────────────────────────────────────────────────────────────
+   4. MUSIC PLAYER
+   No code change needed — just update the <audio> src above.
+   ───────────────────────────────────────────────────────────── */
+var music    = document.getElementById('bg-music');
+var musicBtn = document.getElementById('music-btn');
+var playing  = false;
+
+function toggleMusic() {
+  if (playing) {
+    music.pause();
+    musicBtn.textContent = '▶';
+    playing = false;
+  } else {
+    music.play().catch(function() {
+      /* Browser may block until user interaction — this is handled by the button click */
+    });
+    musicBtn.textContent = '⏸';
+    playing = true;
+  }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   5. CLICK / TAP HEART EFFECT
+   ───────────────────────────────────────────────────────────── */
+document.addEventListener('click', function(e) {
+  if (e.target.tagName === 'BUTTON') return;
+  var symbols = ['💗', '💕', '❤️', '💖', '💓', '🌸', '✨'];
+  for (var i = 0; i < 3; i++) {
+    (function(delay) {
+      setTimeout(function() {
+        var h         = document.createElement('span');
+        h.className   = 'click-heart';
+        h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        h.style.left     = (e.clientX + (Math.random() - 0.5) * 55) + 'px';
+        h.style.top      = e.clientY + 'px';
+        h.style.fontSize = (1.2 + Math.random() * 1) + 'rem';
+        document.body.appendChild(h);
+        setTimeout(function() { h.remove(); }, 1300);
+      }, delay);
+    })(i * 90);
+  }
+});
+
+
+/* ─────────────────────────────────────────────────────────────
+   6. FORGIVE ME BUTTON
+   ───────────────────────────────────────────────────────────── */
+function onForgive() {
+  document.getElementById('forgive-msg').classList.add('show');
+  for (var i = 0; i < 18; i++) {
+    (function(delay) {
+      setTimeout(spawnSparkle, delay);
+    })(i * 70);
+  }
+}
+
+function spawnSparkle() {
+  var symbols  = ['✨', '💗', '🌸', '⭐', '💫', '💕'];
+  var s        = document.createElement('span');
+  s.className  = 'sparkle';
+  s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+  s.style.left     = (8  + Math.random() * 84) + 'vw';
+  s.style.top      = (15 + Math.random() * 65) + 'vh';
+  s.style.fontSize = (1  + Math.random() * 1.2) + 'rem';
+  document.body.appendChild(s);
+  setTimeout(function() { s.remove(); }, 1200);
+}
+
+/* Periodic ambient sparkles after main page opens */
+setInterval(function() {
+  if (document.getElementById('main-content').classList.contains('visible')) {
+    spawnSparkle();
+  }
+}, 1900);
+
+
+/* ─────────────────────────────────────────────────────────────
+   7. ANIMATED LOVE SCENE — Canvas drawing
+   ───────────────────────────────────────────────────────────── */
+(function() {
+
+  var canvas = document.getElementById('loveCanvas');
+  var ctx    = canvas.getContext('2d');
+  var W      = canvas.width;   /* 560 */
+  var H      = canvas.height;  /* 340 */
+
+  /* ── Stars ── */
+  var stars = [];
+  for (var i = 0; i < 60; i++) {
+    stars.push({
+      x:     Math.random() * W,
+      y:     Math.random() * H * 0.68,
+      r:     0.5 + Math.random() * 1.5,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.02 + Math.random() * 0.04
+    });
+  }
+
+  /* ── Fireflies ── */
+  var flies = [];
+  for (var j = 0; j < 20; j++) {
+    flies.push({
+      x:     Math.random() * W,
+      y:     H * 0.35 + Math.random() * H * 0.42,
+      vx:    (Math.random() - 0.5) * 0.55,
+      vy:    (Math.random() - 0.5) * 0.45,
+      r:     2 + Math.random() * 2,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  /* ── Floating hearts ── */
+  var fhearts = [];
+  for (var k = 0; k < 10; k++) {
+    fhearts.push({
+      x:     Math.random() * W,
+      y:     H * 0.1 + Math.random() * H * 0.5,
+      size:  8  + Math.random() * 14,
+      speed: 0.3 + Math.random() * 0.5,
+      drift: (Math.random() - 0.5) * 0.4,
+      alpha: 0.15 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  /* ── Heart path helper ── */
+  function drawHeart(cx, cy, size) {
+    var s = size / 10;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + s * 3);
+    ctx.bezierCurveTo(cx - s * 5,  cy - s * 2, cx - s * 10, cy + s * 2, cx, cy + s * 8);
+    ctx.bezierCurveTo(cx + s * 10, cy + s * 2, cx + s * 5,  cy - s * 2, cx, cy + s * 3);
+    ctx.closePath();
+  }
+
+  /* ── Ground & flowers ── */
+  function drawGround() {
+    var gy    = H * 0.82;
+    var gGrad = ctx.createLinearGradient(0, gy, 0, H);
+    gGrad.addColorStop(0, '#cc9cbc');
+    gGrad.addColorStop(1, '#a07090');
+    ctx.fillStyle = gGrad;
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H + 8, W * 0.72, H * 0.23, 0, Math.PI, 0);
+    ctx.fill();
+
+    var fp = [[W*0.18, gy+4], [W*0.29, gy+2], [W*0.71, gy+3], [W*0.83, gy+5]];
+    for (var n = 0; n < fp.length; n++) {
+      var fx = fp[n][0], fy = fp[n][1];
+      ctx.fillStyle = '#f4a7b9';
+      for (var a = 0; a < 5; a++) {
+        ctx.beginPath();
+        ctx.ellipse(fx + Math.cos(a*1.26)*6, fy + Math.sin(a*1.26)*6, 4, 3, a*1.26, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff0a0';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 3.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  /* ── Moon ── */
+  function drawMoon() {
+    var mx = W * 0.82, my = H * 0.14;
+    var glow = ctx.createRadialGradient(mx, my, 0, mx, my, 52);
+    glow.addColorStop(0, 'rgba(255,245,200,0.28)');
+    glow.addColorStop(1, 'rgba(255,245,200,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(mx, my, 52, 0, Math.PI*2);
+    ctx.fill();
+
+    var moonG = ctx.createRadialGradient(mx-6, my-6, 2, mx, my, 22);
+    moonG.addColorStop(0, '#fff9e0');
+    moonG.addColorStop(1, '#f0d890');
+    ctx.fillStyle = moonG;
+    ctx.beginPath();
+    ctx.arc(mx, my, 22, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(175,130,200,0.36)';
+    ctx.beginPath();
+    ctx.arc(mx+9, my-4, 18, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  /* ── Couple silhouettes ── */
+  function drawCouple(t) {
+    var gy      = H * 0.82;
+    var breathe = Math.sin(t * 0.8) * 1.5;
+
+    /* Him */
+    var p1x = W * 0.42;
+    ctx.save();
+    ctx.translate(p1x, gy);
+    var bg1 = ctx.createLinearGradient(0, -70, 0, 0);
+    bg1.addColorStop(0, '#c2607a');
+    bg1.addColorStop(1, '#8a3050');
+    ctx.fillStyle = bg1;
+    ctx.beginPath();
+    ctx.ellipse(0, -30 + breathe*0.3, 13, 38, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#e8a0a8';
+    ctx.beginPath();
+    ctx.arc(0, -72 + breathe*0.3, 13, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#c2607a';
+    ctx.lineWidth   = 6;
+    ctx.lineCap     = 'round';
+    ctx.beginPath();
+    ctx.moveTo(12, -45 + breathe);
+    ctx.quadraticCurveTo(30, -38 + breathe, 38, -40 + breathe);
+    ctx.stroke();
+    ctx.restore();
+
+    /* Her */
+    var p2x = W * 0.58;
+    ctx.save();
+    ctx.translate(p2x, gy);
+    var bg2 = ctx.createLinearGradient(0, -70, 0, 0);
+    bg2.addColorStop(0, '#d4a0cc');
+    bg2.addColorStop(1, '#9a5888');
+    ctx.fillStyle = bg2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -55 + breathe*0.3);
+    ctx.quadraticCurveTo(-22, -20, -26, 0);
+    ctx.lineTo(26, 0);
+    ctx.quadraticCurveTo(22, -20, 14, -55 + breathe*0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d4a0cc';
+    ctx.beginPath();
+    ctx.ellipse(0, -62 + breathe*0.3, 11, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#e8a0a8';
+    ctx.beginPath();
+    ctx.arc(0, -80 + breathe*0.3, 13, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#7a3a5a';
+    ctx.beginPath();
+    ctx.ellipse(0, -83 + breathe*0.3, 13, 10, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-11, -78 + breathe*0.3, 5, 14, -0.3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(11, -78 + breathe*0.3, 5, 14, 0.3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#d4a0cc';
+    ctx.lineWidth   = 6;
+    ctx.lineCap     = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, -55 + breathe);
+    ctx.quadraticCurveTo(-30, -45 + breathe, -38, -42 + breathe);
+    ctx.stroke();
+    ctx.restore();
+
+    /* Glowing joined hands */
+    var hx = (p1x + p2x) / 2;
+    var hy = gy - 42 + breathe;
+    var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16);
+    hg.addColorStop(0, 'rgba(244,167,185,0.95)');
+    hg.addColorStop(1, 'rgba(244,167,185,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 16, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  /* ── Main animation loop ── */
+  var t    = 0;
+  var skyT = 0;
+
+  function frame() {
+    t    += 0.016;
+    skyT += 0.0018;
+
+    /* Animated night sky */
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, 'hsl(' + (288 + Math.sin(skyT)*8)  + ',40%,' + (18 + Math.sin(skyT)*3) + '%)');
+    sky.addColorStop(1, 'hsl(' + (318 + Math.sin(skyT)*10) + ',35%,' + (30 + Math.sin(skyT)*4) + '%)');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    /* Twinkling stars */
+    for (var s = 0; s < stars.length; s++) {
+      stars[s].phase += stars[s].speed;
+      var alpha = 0.38 + 0.62 * Math.abs(Math.sin(stars[s].phase));
+      ctx.fillStyle = 'rgba(255,245,230,' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(stars[s].x, stars[s].y, stars[s].r, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    drawMoon();
+    drawGround();
+    drawCouple(t);
+
+    /* Floating hearts */
+    for (var f = 0; f < fhearts.length; f++) {
+      fhearts[f].phase += 0.013;
+      fhearts[f].y     -= fhearts[f].speed * 0.4;
+      fhearts[f].x     += fhearts[f].drift;
+      if (fhearts[f].y < -20) {
+        fhearts[f].y = H * 0.92;
+        fhearts[f].x = Math.random() * W;
+      }
+      var pulse = 1 + 0.08 * Math.sin(fhearts[f].phase * 3);
+      ctx.save();
+      ctx.globalAlpha = fhearts[f].alpha * (0.65 + 0.35 * Math.sin(fhearts[f].phase));
+      ctx.fillStyle   = 'hsl(' + (338 + Math.sin(fhearts[f].phase)*20) + ',78%,74%)';
+      drawHeart(fhearts[f].x, fhearts[f].y, fhearts[f].size * pulse);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* Fireflies */
+    for (var fl = 0; fl < flies.length; fl++) {
+      flies[fl].x     += flies[fl].vx;
+      flies[fl].y     += flies[fl].vy;
+      flies[fl].phase += 0.07;
+      if (flies[fl].x < 0 || flies[fl].x > W) flies[fl].vx *= -1;
+      if (flies[fl].y < H*0.3 || flies[fl].y > H*0.86) flies[fl].vy *= -1;
+      var fa = 0.38 + 0.62 * Math.abs(Math.sin(flies[fl].phase));
+      var fg = ctx.createRadialGradient(flies[fl].x, flies[fl].y, 0, flies[fl].x, flies[fl].y, flies[fl].r * 4);
+      fg.addColorStop(0, 'rgba(195,255,175,' + fa + ')');
+      fg.addColorStop(1, 'rgba(195,255,175,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(flies[fl].x, flies[fl].y, flies[fl].r * 4, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  frame();
+
+})();
+
+</script>
+</body>
+</html>
